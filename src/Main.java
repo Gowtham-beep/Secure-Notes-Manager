@@ -68,6 +68,75 @@ class Note implements Serializable{
 
 public class Main {
     public static void main(String[] args) {
+    List<Note> notes = new ArrayList<>();
+    Scanner sc = new Scanner(System.in);
+    String password = null;
+while (true){
+    System.out.println("\n1. Set/Change Password  2. Add Note  3. View Notes  4. Save  5. Load  6. Exit");
+    int choice = sc.nextInt();
+    sc.nextLine();
+
+    switch (choice){
+        case 1:
+            System.out.print("Enter password: ");
+            password = sc.nextLine();
+            System.out.println("Password set!");
+            break;
+        case 2:
+            if (password == null) {
+                System.out.println("Set password first!");
+                break;
+            }else{
+                System.out.print("Title: ");
+                String title = sc.nextLine();
+                System.out.print("Content: ");
+                String content = sc.nextLine();
+                notes.add(new Note(title, content, password));
+            }
+
+            break;
+        case 3:
+            if(notes.isEmpty()){
+                System.out.println("No notes yet");
+            }else{
+                notes.forEach(System.out::println);
+            }
+            break;
+        case 4:
+            if (password == null) {
+                System.out.println("Set password first!");
+                break;
+            }
+            try (ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream("notes.ser"))) {
+                out.writeObject(notes);
+                System.out.println("Notes saved securely!");
+            } catch (FileNotFoundException e) {
+                throw new RuntimeException(e);
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+            break;
+        case 5:
+            System.out.print("Enter password to decrypt: ");
+            String loadPassword = sc.nextLine();
+            try (ObjectInputStream in = new ObjectInputStream(new FileInputStream("notes.ser"))) {
+                notes = (List<Note>) in.readObject();
+                // Set password and decrypt each note
+                for (Note n : notes) {
+                    n.setPassword(loadPassword);
+                }
+                System.out.println("Notes loaded successfully!");
+            } catch (Exception e) {
+                System.out.println("Failed to load notes. Wrong password or corrupt file.");
+                notes.clear();
+            }
+            break;
+        case 6:
+            System.out.println("Goodbye!");
+            System.exit(0);
+            break;
+    }
+}
 
     }
 }
